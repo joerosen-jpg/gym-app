@@ -1,4 +1,4 @@
-// Fenster zum Eintragen des Körpergewichts, für Training und Einstellungen.
+// Fenster für Körpergewicht und Tagesform. Mehrere Bildschirme benutzen sie.
 import { speichere } from './db.js';
 import { datumsSchluessel, koerpergewichtAm } from './regeln.js';
 import { leseZahl, zahl } from './texte.js';
@@ -29,4 +29,17 @@ export function fragtKoerpergewicht(app, eintraege, fertig) {
     h('label', { for: 'koerpergewicht' }, 'Gewicht in kg'), feld,
     h('button', { type: 'submit', class: 'haupt dunkel' }, 'Speichern'));
   });
+}
+
+/** setze(wert oder null) speichert und liefert true, wenn es geklappt hat. */
+export function fragtForm(titel, art, form, setze) {
+  blatt(titel, (zu) => [
+    h('div', { class: `form-wahl thema-${art}` }, Array.from({ length: 10 }, (_, i) => i + 1).map((n) =>
+      h('button', {
+        type: 'button', 'aria-pressed': String(form === n),
+        // Noch einmal auf denselben Wert tippen nimmt ihn zurück
+        onclick: async () => { if (await setze(form === n ? null : n)) zu(); },
+      }, String(n)))),
+    h('div', { class: 'form-skala' }, h('span', {}, '1 = völlig platt'), h('span', {}, '10 = topfit')),
+  ]);
 }

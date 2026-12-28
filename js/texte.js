@@ -4,6 +4,34 @@ import { tageZwischen } from './regeln.js';
 const WOCHENTAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 
+const MONATE_KURZ = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
+
+/** „28. Dez.“, auf Wunsch mit Jahr: „28. Dez. 26“ */
+export function datumKurz(zeit, mitJahr = false) {
+  const d = new Date(zeit);
+  return `${d.getDate()}. ${MONATE_KURZ[d.getMonth()]}${mitJahr ? ' ' + String(d.getFullYear()).slice(2) : ''}`;
+}
+
+/** „Montag, 28. Dezember“, in anderen Jahren mit Jahreszahl */
+export function datumLang(zeit, jetzt = Date.now()) {
+  const d = new Date(zeit);
+  const jahr = d.getFullYear() === new Date(jetzt).getFullYear() ? '' : ' ' + d.getFullYear();
+  return `${WOCHENTAGE[d.getDay()]}, ${d.getDate()}. ${MONATE[d.getMonth()]}${jahr}`;
+}
+
+export const monatText = (zeit) => `${MONATE[new Date(zeit).getMonth()]} ${new Date(zeit).getFullYear()}`;
+
+/** „+2,4“, „−1,1“ oder „0“ */
+export const mitVorzeichen = (n) => (n > 0 ? '+' : '') + zahl(n);
+
+export const RIR_TEXTE = ['Bis zum Muskelversagen', '1 Wiederholung wäre noch gegangen', '2 Wiederholungen wären noch gegangen'];
+
+/** Beschriftung des Gewichtsfelds. */
+export function gewichtName(uebung) {
+  if (uebung.inputType === 'bodyweight_reps') return uebung.assistable ? 'Zusatz in kg (minus = Hilfe)' : 'Zusatz in kg';
+  return 'Gewicht in kg' + (uebung.weightPerSide ? ' (pro Seite)' : '');
+}
+
 /** 37.5 wird „37,5“, negative Zahlen bekommen ein richtiges Minus. */
 export function zahl(n) {
   const text = String(Math.round(Math.abs(n) * 100) / 100).replace('.', ',');

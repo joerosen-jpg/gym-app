@@ -2,20 +2,18 @@
 import { zeigeAuswahl } from './auswahl.js';
 import { alle, ladeTrainings, loescheLeeresTraining, loescheSatz, speichere, speichereAlles } from './db.js';
 import { PLAN_NAMEN } from './daten.js';
-import { fragtKoerpergewicht } from './koerper.js';
+import { fragtForm, fragtKoerpergewicht } from './koerper.js';
 import { belegt, ersetze, planMit, tauscheHeute } from './plan.js';
 import {
   arbeitssaetze, gruppe, HALTEN, koerpergewichtAm, saetzeProWoche, stillstand, vorschlag,
 } from './regeln.js';
 import {
-  kgText, leseZahl, mehrzahl, satzText, stillstandText, uhr, warumText, zahl, zeilenText,
+  gewichtName, kgText, leseZahl, mehrzahl, RIR_TEXTE, satzText, stillstandText, uhr, warumText, zahl, zeilenText,
 } from './texte.js';
 import { blatt, h, melde, zaehler, zeige } from './ui.js';
 
 const PAUSE_SEKUNDEN = 120;
 const SPERRE_MS = 500; // ein Doppeltipp auf „Speichern“ soll nicht gleich den nächsten Satz speichern
-
-const RIR_TEXTE = ['Bis zum Muskelversagen', '1 Wiederholung wäre noch gegangen', '2 Wiederholungen wären noch gegangen'];
 
 let t = null; // Zustand des laufenden Trainings
 let app = null;
@@ -23,8 +21,8 @@ let uhrTakt = null;
 
 export async function zeigeTraining(dieApp, session) {
   app = dieApp;
-  const [uebungen, trainings, koerpergewicht] = await Promise.all([
-    alle(app.db, 'exercises'), ladeTrainings(app.db), alle(app.db, 'bodyweight'),
+  const [uebungen, trainings, koerpergewicht, ziele] = await Promise.all([
+    alle(app.db, 'exercises'), ladeTrainings(app.db), alle(app.db, 'bodyweight'), alle(app.db, 'goals'),
   ]);
   t = {
     session,
@@ -32,6 +30,7 @@ export async function zeigeTraining(dieApp, session) {
     heute: trainings.find((x) => x.id === session.id)?.sets ?? [],
     frueher: trainings.filter((x) => x.id !== session.id),
     koerpergewicht,
+    ziele: new Map(ziele.map((z) => [z.muscle, z.sets])),
     entwuerfe: {}, // geänderte, noch nicht gespeicherte Werte
     aktiv: null, //   vom Nutzer angetippter Satz
     gesperrtBis: 0,
@@ -285,17 +284,11 @@ async function fragtBeenden() {
 }
 
 function zeigeForm() {
-  blatt('Wie fühlst du dich heute?', (zu) => [
-    h('div', { class: `form-wahl thema-${gruppe(t.session.planId)}` }, Array.from({ length: 10 }, (_, i) => i + 1).map((n) =>
-      h('button', {
-        type: 'button', 'aria-pressed': String(t.session.form === n),
-        onclick: async () => {
-          // Noch einmal auf denselben Wert tippen nimmt ihn zurück
-          if (await speichereAblauf({ form: t.session.form === n ? null : n })) { zu(); zeichne(); }
-        },
-      }, String(n)))),
-    h('div', { class: 'form-skala' }, h('span', {}, '1 = völlig platt'), h('span', {}, '10 = topfit')),
-  ]);
+  fragtForm('Wie fühlst du dich heute?', gruppe(t.session.planId), t.session.form, async (form) => {
+    if (!(await speichereAblauf({ form }))) return false;
+    zeichne();
+    return true;
+  });
 }
 
 function zeigeUebungen() {
@@ -398,8 +391,12 @@ function kopf(u) {
       h('div', { class: 'kopf-knoepfe' },
         h('button', { type: 'button', class: 'form-knopf', 'data-key': 'form', onclick: zeigeForm }, form === null ? 'Tagesform' : 'Form ' + form),
         h('button', { type: 'button', class: 'beenden', 'data-key': 'beenden', onclick: fragtBeenden }, 'Beenden'))),
-    h('div', { class: 'balken', role: 'img', 'aria-label': `Übung ${nr} von ${items.length}` },
-      items.map((i) => h('div', { class: i.exerciseId === current ? 'jetzt' : istFertig(i) ? 'fertig' : '' }))),
+    h('div', { class: 'balken', role: 'group', 'aria-label': `Übung ${nr} von ${items.length}` },
+      items.map((i, n) => h('button', {
+        type: 'button', 'data-key': 'balken-' + i.exerciseId, 'aria-current': i.exerciseId === current && 'true',
+        'aria-label': `Übung ${n + 1}: ${uebung(i.exerciseId).name}${istFertig(i) ? ', erledigt' : i.skipped ? ', übersprungen' : ''}`,
+        onclick: () => { if (i.exerciseId !== t.session.current) wechsleZu(i.exerciseId); },
+      }, h('span', { class: istFertig(i) ? 'fertig' : '' })))),
     h('div', { class: 'titel-zeile' },
       h('h1', { lang: 'de' }, u.name),
       h('button', { type: 'button', class: 'tauschen', 'data-key': 'tauschen', onclick: tauschen }, 'Tauschen')));
@@ -442,6 +439,7 @@ function hinweise(u, v) {
   const steht = stillstand({
     verlauf: verlaufVon(u.id),
     saetzeProWoche: saetzeProWoche(t.frueher.flatMap((x) => x.sets), t.uebungen, u.muscles[0], t.session.startedAt),
+    ziel: t.ziele.get(u.muscles[0]),
   });
   const kg = koerpergewichtAm(t.koerpergewicht, Date.now());
   return h('div', { class: 'hinweise' },
@@ -455,7 +453,6 @@ function hinweise(u, v) {
 function eingabe(u, liste, platz, v) {
   const werte = werteFuer(platz, v);
   const zeit = u.inputType === 'weight_seconds';
-  const koerper = u.inputType === 'bodyweight_reps';
   const minKg = u.assistable ? -200 : 0;
 
   const aendere = (teil, neuZeichnen = true) => {
@@ -468,16 +465,13 @@ function eingabe(u, liste, platz, v) {
   };
   const runde = (n) => Math.round(n * 100) / 100;
 
-  const kgName = koerper
-    ? u.assistable ? 'Zusatz in kg (minus = Hilfe)' : 'Zusatz in kg'
-    : 'Gewicht in kg' + (u.weightPerSide ? ' (pro Seite)' : '');
   const feld = zeit ? 'seconds' : 'reps';
   const schritt = zeit ? { ...HALTEN, ...u.hold }.schritt : 1;
   const start = zeit ? { ...HALTEN, ...u.hold }.start : u.repMin;
 
   return h('div', { class: 'eingabe' },
     h('div', { class: 'gewicht-kopf' },
-      h('label', { for: 'feld-gewicht' }, kgName),
+      h('label', { for: 'feld-gewicht' }, gewichtName(u)),
       h('button', { type: 'button', class: 'schritt-knopf link', 'data-key': 'schritt', onclick: zeigeSchritt }, `Schritt ${zahl(u.step)}`)),
     h('div', { class: 'eingabe-reihe' },
       h('div', { class: 'eingabe-felder' },

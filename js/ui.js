@@ -10,7 +10,7 @@ export function h(tag, eigenschaften = {}, ...kinder) {
     else if (name === 'value') el.value = wert;
     else el.setAttribute(name, wert === true ? '' : wert);
   }
-  el.append(...kinder.flat().filter((k) => k !== null && k !== undefined && k !== false));
+  el.append(...kinder.flat(Infinity).filter((k) => k !== null && k !== undefined && k !== false));
   return el;
 }
 

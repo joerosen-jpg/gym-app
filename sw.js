@@ -3,7 +3,7 @@
 
 // Prüfsumme aller Dateien unten. Der Test „Service Worker“ meldet, wenn sie nicht mehr stimmt,
 // und nennt den neuen Wert. Ohne neue Version würde das iPhone die alte App behalten.
-const VERSION = 'd33effeeee';
+const VERSION = '7b3e4b3cb0';
 
 const DATEIEN = [
   'index.html',
@@ -15,14 +15,18 @@ const DATEIEN = [
   'js/daten.js',
   'js/db.js',
   'js/einstellungen.js',
+  'js/fortschritt.js',
+  'js/graph.js',
   'js/koerper.js',
   'js/plaene.js',
   'js/plan.js',
   'js/regeln.js',
   'js/start.js',
+  'js/statistik.js',
   'js/texte.js',
   'js/training.js',
   'js/ui.js',
+  'js/verlauf.js',
   'js/zuhause.js',
   'fonts/archivo-latin.woff2',
   'fonts/archivo-latin-ext.woff2',

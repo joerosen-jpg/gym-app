@@ -104,9 +104,12 @@ button:active { opacity: 0.8; }
 .kopf-knoepfe button { min-height: 44px; font-size: 15px; font-weight: 600; }
 .kopf-knoepfe .form-knopf { border-radius: 6px; background: var(--thema-dunkel); font-weight: 700; padding: 0 12px; }
 .beenden { text-decoration: underline; text-underline-offset: 3px; }
-.balken { display: flex; gap: 5px; }
-.balken div { flex: 1; height: 8px; border-radius: 2px; background: var(--thema-blass); }
-.balken .fertig, .balken .jetzt { background: var(--thema-text); }
+/* Vierecke zum Wechseln: sichtbar klein, die Tippfläche ist 44 px hoch und reicht in die Abstände hinein */
+.balken { display: flex; margin: -12px -3px; }
+.balken button { flex: 1; min-width: 0; height: 44px; padding: 0 3px; display: flex; align-items: center; }
+.balken span { width: 100%; height: 10px; border-radius: 2px; background: var(--thema-blass); }
+.balken .fertig { background: var(--thema-text); }
+.balken [aria-current] span { height: 18px; background: var(--thema-text); }
 .training-kopf h1 { font-size: 31px; line-height: 1.04; font-weight: 850; font-stretch: 112%; letter-spacing: -0.02em; }
 .titel-zeile { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
 .titel-zeile h1 { flex: 1; min-width: 0; }
@@ -222,6 +225,65 @@ button:active { opacity: 0.8; }
 .satz-liste div { min-height: 44px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid var(--linie); }
 .satz-wert { flex: 1; font-size: 17px; font-weight: 700; }
 .satz-liste button { min-height: 44px; min-width: 44px; }
+
+/* ==================== Fortschritt ==================== */
+.uebung-wahl { padding: 10px 12px 0; }
+.auswahlknopf { width: 100%; min-height: 46px; border-radius: 6px; background: var(--flaeche); font-size: 17px; font-weight: 700; padding: 0 16px 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pfeil-unten { flex: none; width: 10px; height: 10px; margin-top: -5px; border: solid var(--text); border-width: 0 2.2px 2.2px 0; transform: rotate(45deg); }
+.fortschritt-kopf { padding: 14px 20px 0; display: flex; flex-direction: column; gap: 3px; }
+.fortschritt-kopf.weit { padding-top: 16px; gap: 6px; }
+.fortschritt-kopf h1 { font-size: 27px; line-height: 1.12; font-weight: 850; font-stretch: 112%; letter-spacing: -0.02em; }
+.fortschritt-kopf .leise { font-size: 15px; line-height: 1.4; }
+.graph-karte { margin-top: 12px; padding: 12px 12px 10px; gap: 8px; }
+.zeitraum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.zeitraum button { min-height: 44px; border-radius: 6px; background: var(--grund); font-size: 15px; font-weight: 700; text-align: center; }
+.zeitraum [aria-pressed="true"] { background: var(--text); color: var(--flaeche); }
+.wahl-zeile { min-height: 22px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 2px 2px 0; }
+.wahl-haupt { font-size: 16px; font-weight: 750; }
+.wahl-neben { font-size: 15px; color: var(--text-leise); text-align: right; }
+
+.graph { position: relative; }
+.graph svg { display: block; width: 100%; height: auto; overflow: visible; }
+.graph-flaeche { position: absolute; inset: 0; touch-action: pan-y; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.g-text { fill: var(--text-leise); font-size: 13px; }
+.g-titel { fill: var(--text); font-size: 14px; font-weight: 700; }
+.g-nummer { fill: var(--text); font-size: 13px; font-weight: 600; }
+.g-linie { stroke: var(--linie); }
+.g-boden, .g-wahl { stroke: var(--rahmen); }
+.g-kurve { fill: none; stroke: var(--push); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.g-punkt { fill: var(--push); }
+.g-punkt.gewaehlt { fill: var(--flaeche); stroke: var(--push); stroke-width: 4; }
+.g-form { fill: var(--rahmen); }
+.g-form.gewaehlt { fill: var(--text); }
+.g-balken { fill: var(--thema); }
+.g-balken.gewaehlt { stroke: var(--text); stroke-width: 2; }
+.legende { display: flex; gap: 16px; font-size: 14px; color: var(--text-leise); padding: 0 2px; }
+.legende > span { display: flex; align-items: center; gap: 6px; }
+.farbfeld { width: 12px; height: 12px; border-radius: 2px; background: var(--thema); }
+
+.kacheln { margin: 10px 12px 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.kachel { background: var(--flaeche); border-radius: 8px; padding: 13px 14px; display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; font-size: 15px; color: var(--text-leise); }
+.kachel.farbig { background: var(--thema); color: var(--thema-text); }
+.kachel-wert { font-size: 20px; font-weight: 800; color: var(--text); }
+.farbig .kachel-wert { color: inherit; }
+.muskel-liste { display: flex; flex-direction: column; }
+.muskel { display: flex; align-items: center; border-bottom: 1px solid var(--linie); }
+.muskel-text { flex: 1; min-width: 0; padding: 10px 8px 10px 0; display: flex; flex-direction: column; gap: 4px; }
+.muskel-balken { height: 6px; border-radius: 3px; overflow: hidden; background: var(--linie); }
+.muskel-balken span { display: block; height: 100%; background: var(--text); }
+
+/* ==================== Verlauf ==================== */
+.neben.hell { background: var(--flaeche); }
+.plaene > .leise { padding: 0 8px; font-size: 15px; line-height: 1.4; }
+.auswahl-liste .verlauf-zeile { border-left: 8px solid var(--thema); padding-left: 12px; }
+.verlauf-mehr { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.angaben .zeile, .tag-uebung .zeile { padding: 0 16px; }
+.angaben .zeile { min-height: 50px; font-size: 16px; }
+.tag-uebung h2 { font-size: 17px; font-weight: 750; overflow-wrap: anywhere; }
+.tag-kopf { min-height: 52px; padding: 4px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.tag-kopf button { flex: none; min-height: 44px; font-size: 15px; }
+.tag-uebung .zeile .leise { flex: none; width: 84px; font-size: 15px; }
+.plaene > .heim-liste { margin: 0; }
 
 /* ==================== Einstellungen ==================== */
 .hinweis { width: auto; margin: 0 12px 12px; padding: 10px 16px; border-radius: 8px; background: var(--flaeche); font-size: 15px; line-height: 1.4; font-weight: 550; }

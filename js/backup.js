@@ -46,7 +46,9 @@ const FORM = {
   sets: (s) => text(s.id) && text(s.sessionId) && text(s.exerciseId) && nummer(s.order) && nummer(s.weight) && nummer(s.createdAt)
     && nummerOderLeer(s.reps) && nummerOderLeer(s.seconds) && (s.reps !== null || s.seconds !== null) && nummerOderLeer(s.rir),
   bodyweight: (k) => /^\d{4}-\d\d-\d\d$/.test(k.date) && nummer(k.kg),
+  goals: (z) => text(z.muscle) && nummer(z.sets) && z.sets > 0,
 };
+const SEIT_VERSION = { goals: 4 }; // Bereiche, die es in älteren Backups noch nicht gibt
 
 /** Liest den Inhalt einer Datei und prüft ihn gründlich, bevor irgendetwas geändert wird. */
 export function pruefeBackup(inhalt, version = MIGRATIONEN.length) {
@@ -65,6 +67,7 @@ export function pruefeBackup(inhalt, version = MIGRATIONEN.length) {
   const pruefe = (stimmt) => { if (!stimmt) throw new BackupFehler(KAPUTT); };
   pruefe(d && typeof d === 'object');
   for (const [store, passt] of Object.entries(FORM)) {
+    if (b.dbVersion < (SEIT_VERSION[store] ?? 1)) continue;
     pruefe(Array.isArray(d[store]) && d[store].every((x) => x && typeof x === 'object' && passt(x)));
   }
   // Alles muss zusammengehören: Pläne und Sätze kennen ihre Übung, Sätze ihr Training

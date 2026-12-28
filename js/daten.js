@@ -33,7 +33,7 @@ export const UEBUNGEN = [
   uebung('breites_rudern', 'Breites Rudern', ['Rücken', 'Bizeps'], { alternatives: ['t_bar_row'] }),
   uebung('t_bar_row', 'T-Bar Row', ['Rücken', 'Bizeps'], { alternatives: ['breites_rudern'] }),
   uebung('triceps_pushdowns', 'Triceps Pushdowns', ['Trizeps']),
-  uebung('hyperextensions', 'Hyperextensions', ['Unterer Rücken'], { inputType: 'bodyweight_reps' }),
+  uebung('hyperextensions', 'Hyperextensions', ['Unterer Rücken']), // nur das Gewicht zählt, nicht der Körper
   // Beine
   uebung('peterson_step_ups', 'Peterson Step-ups', ['Quadrizeps'], { repsPerSide: true }),
   uebung('beinstrecker_halten', 'Beinstrecker isometrisch halten', ['Quadrizeps'], { inputType: 'weight_seconds' }),

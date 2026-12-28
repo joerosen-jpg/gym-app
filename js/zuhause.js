@@ -24,12 +24,18 @@ function nacheinander(arbeit) {
   return kette;
 }
 
+/** Woran wird eingetragen? Normal am Home Workout von heute. Der Verlauf übergibt stattdessen ein altes. */
+const HEUTE = {
+  finde: aktuelles,
+  neu: () => ({ id: crypto.randomUUID(), planId: 'home', startedAt: Date.now(), finishedAt: null, form: null, note: '', items: [], current: null }),
+  zeit: () => Date.now(),
+  vergangen: false,
+};
+
 /** Häkchen setzen, bei Bedarf mit neuem Training. Liefert die Id des Trainings. */
-async function hakeAb(db, exerciseId, saetze = []) {
-  const da = aktuelles(await ladeTrainings(db));
-  const session = da ? null : {
-    id: crypto.randomUUID(), planId: 'home', startedAt: Date.now(), finishedAt: null, form: null, note: '', items: [], current: null,
-  };
+async function hakeAb(db, ziel, exerciseId, saetze = []) {
+  const da = ziel.finde(await ladeTrainings(db));
+  const session = da ? null : ziel.neu();
   const sessionId = da?.id ?? session.id;
   await speichereAlles(db, [
     ...(session ? [['sessions', session]] : []),
@@ -39,10 +45,10 @@ async function hakeAb(db, exerciseId, saetze = []) {
   return sessionId;
 }
 
-export async function zuhauseInhalt(app, neuZeichnen) {
+export async function zuhauseInhalt(app, neuZeichnen, ziel = HEUTE) {
   const [trainings, plaene, exercises] = await Promise.all([ladeTrainings(app.db), alle(app.db, 'plans'), alle(app.db, 'exercises')]);
   const uebungen = new Map(exercises.map((u) => [u.id, u]));
-  const heute = aktuelles(trainings);
+  const heute = ziel.finde(trainings);
   const erledigt = new Set(heute?.checks.map((c) => c.exerciseId));
   const imPlan = tagesplan('home', plaene).map((i) => i.exerciseId);
   // Heute abgehakt, aber inzwischen aus dem Plan genommen: trotzdem zeigen
@@ -55,17 +61,17 @@ export async function zuhauseInhalt(app, neuZeichnen) {
     return h('div', { class: 'heim-zeile' + (an ? ' an' : '') },
       h('button', {
         type: 'button', class: 'heim-haken', 'data-key': 'haken-' + id, 'aria-pressed': String(an),
-        onclick: () => (an ? nimmZurueck(app, heute.id, u, saetze.length, neuZeichnen) : nacheinander(async () => { await hakeAb(app.db, id); await neuZeichnen(); })),
+        onclick: () => (an ? nimmZurueck(app, heute.id, u, saetze.length, neuZeichnen) : nacheinander(async () => { await hakeAb(app.db, ziel, id); await neuZeichnen(); })),
       }, h('span', { class: 'kaestchen', 'aria-hidden': 'true' }), h('span', { class: 'heim-name' }, u.name)),
       u.inputType !== 'check' && h('button', {
         type: 'button', class: 'heim-werte', 'data-key': 'werte-' + id, 'aria-label': `Werte für ${u.name} eintragen`,
-        onclick: () => zeigeWerte(app, u, neuZeichnen),
+        onclick: () => zeigeWerte(app, ziel, u, neuZeichnen),
       }, saetze.length ? mehrzahl(saetze.length, 'Satz', 'Sätze') : 'Werte'));
   };
 
   return [
     h('div', { class: 'heim-liste' }, ids.map(zeile)),
-    h('div', { class: 'heim-fuss thema-home' },
+    !ziel.vergangen && h('div', { class: 'heim-fuss thema-home' },
       h('button', {
         type: 'button', class: 'haupt', 'data-key': 'heim-speichern',
         onclick: () => nacheinander(async () => {
@@ -97,7 +103,7 @@ function nimmZurueck(app, sessionId, u, anzahl, neuZeichnen) {
 }
 
 /** Fenster für freiwillige Werte: Wiederholungen, bei Hanteln auch Gewicht. */
-function zeigeWerte(app, u, neuZeichnen) {
+function zeigeWerte(app, ziel, u, neuZeichnen) {
   const zeit = u.inputType === 'weight_seconds';
   const mitGewicht = u.inputType !== 'bodyweight_reps';
   const feld = zeit ? 'seconds' : 'reps';
@@ -107,10 +113,11 @@ function zeigeWerte(app, u, neuZeichnen) {
 
   const lade = async () => {
     const trainings = await ladeTrainings(app.db);
-    const heute = aktuelles(trainings);
+    const heute = ziel.finde(trainings);
+    const davor = ziel.vergangen ? (heute ?? ziel.neu()).startedAt : Infinity;
     const von = (t) => (t?.sets ?? []).filter((s) => s.exerciseId === u.id && !s.isWarmup).sort((a, b) => a.order - b.order);
     const gemacht = von(heute);
-    const letztes = von(trainings.find((t) => t.id !== heute?.id && von(t).length));
+    const letztes = von(trainings.find((t) => t.id !== heute?.id && t.startedAt < davor && von(t).length));
     return { gemacht, letztes };
   };
 
@@ -153,8 +160,8 @@ function zeigeWerte(app, u, neuZeichnen) {
     gesperrtBis = Infinity;
     nacheinander(async () => {
       try {
-        await hakeAb(app.db, u.id, [{
-          id: crypto.randomUUID(), order: Math.max(-1, ...gemacht.map((s) => s.order)) + 1, createdAt: Date.now(),
+        await hakeAb(app.db, ziel, u.id, [{
+          id: crypto.randomUUID(), order: Math.max(-1, ...gemacht.map((s) => s.order)) + 1, createdAt: ziel.zeit(),
           weight: werte.weight, reps: zeit ? null : werte.reps, seconds: zeit ? werte.seconds : null, rir: null, isWarmup: false,
         }]);
         werte = null;

@@ -1,11 +1,12 @@
 // Einstieg: Datenbank öffnen, offenes Training fortsetzen, sonst Startbildschirm.
 import { alle, ladeTrainings, loescheLeeresTraining, oeffneDb, speichere } from './db.js';
 import { zeigeEinstellungen } from './einstellungen.js';
+import { zeigeFortschritt } from './fortschritt.js';
 import { tagesplan } from './plan.js';
 import { zeigePlaene } from './plaene.js';
 import { zeigeStart } from './start.js';
 import { zeigeTraining } from './training.js';
-import { h, melde, navigation, zeige } from './ui.js';
+import { h, melde, zeige } from './ui.js';
 
 const OFFEN_MAX = 12 * 3600 * 1000; // so lange gilt ein nicht beendetes Training als laufend
 
@@ -18,10 +19,8 @@ const app = {
     if (ziel === 'start') return zeigeStart(app);
     if (ziel === 'plaene') return zeigePlaene(app);
     if (ziel === 'einstellungen') return zeigeEinstellungen(app);
-    zeige(h('main', { class: 'seite' },
-      h('h1', { class: 'frage' }, 'Fortschritt'),
-      h('p', { class: 'leer' }, 'Der Fortschritt kommt in Bauschritt 4.'),
-      navigation(ziel, app.gehe)));
+    return zeigeFortschritt(app);
+
   },
 
   async starte(planId) {

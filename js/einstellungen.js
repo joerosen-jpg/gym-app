@@ -39,7 +39,7 @@ export async function zeigeEinstellungen(app) {
         'Stand vor dem Einlesen zurückholen')),
     h('section', { class: 'karte einstellung', 'aria-label': 'Körpergewicht' },
       h('h2', {}, 'Körpergewicht'),
-      h('p', {}, 'Zählt bei Klimmzügen, Dips und Hyperextensions mit.'),
+      h('p', {}, 'Zählt bei Klimmzügen und Dips mit.'),
       h('button', { type: 'button', class: 'zeile', 'data-key': 'kg', onclick: () => fragtKoerpergewicht(app, koerper, () => zeigeEinstellungen(app)) },
         h('span', {}, kg === null ? 'Noch nicht eingetragen' : `${zahl(kg)} kg`),
         h('span', { class: 'link' }, kg === null ? 'Eintragen' : 'Ändern'))),

@@ -42,10 +42,21 @@ export const MIGRATIONEN = [
   function version3(db) {
     db.createObjectStore('settings', { keyPath: 'id' });
   },
+  // Hyperextensions zählen nur noch das Gewicht, ohne Körpergewicht. Die Sätze bleiben, wie sie sind:
+  // Dort stand schon immer nur das Zusatzgewicht. Dazu ein Platz für Ziele pro Muskel.
+  function version4(db, tx) {
+    db.createObjectStore('goals', { keyPath: 'muscle' });
+    const exercises = tx.objectStore('exercises');
+    exercises.get('hyperextensions').onsuccess = (e) => {
+      if (e.target.result) exercises.put({ ...e.target.result, inputType: 'weight_reps' });
+    };
+  },
 ];
 
 /** Alle Bereiche, die ins Backup gehören. Neue Bereiche hier eintragen, ein Test passt darauf auf. */
-export const DATEN = ['exercises', 'plans', 'sessions', 'checks', 'sets', 'bodyweight'];
+export const DATEN = ['exercises', 'plans', 'sessions', 'checks', 'sets', 'bodyweight', 'goals'];
+/** In einer älteren Datenbank gibt es neuere Bereiche noch nicht. */
+const vorhanden = (db) => DATEN.filter((store) => db.objectStoreNames.contains(store));
 
 export function oeffneDb(name = DB_NAME, migrationen = MIGRATIONEN) {
   return new Promise((fertig, fehler) => {
@@ -94,16 +105,18 @@ export const speichereAlles = (db, eintraege) =>
 /** Liest alle Daten in einem Zug, damit alles zusammenpasst. */
 export async function leseDaten(db) {
   const anfragen = {};
-  await transaktion(db, DATEN, 'readonly', (tx) => {
-    for (const store of DATEN) anfragen[store] = tx.objectStore(store).getAll();
+  const stores = vorhanden(db);
+  await transaktion(db, stores, 'readonly', (tx) => {
+    for (const store of stores) anfragen[store] = tx.objectStore(store).getAll();
   });
-  return Object.fromEntries(DATEN.map((store) => [store, anfragen[store].result]));
+  return Object.fromEntries(stores.map((store) => [store, anfragen[store].result]));
 }
 
 /** Ersetzt alle Daten auf einmal und schreibt dazu Merkzettel. Geht etwas schief, bleibt alles beim Alten. */
 export function ersetzeDaten(db, daten, merkzettel = []) {
-  return transaktion(db, [...DATEN, ...(merkzettel.length ? ['settings'] : [])], 'readwrite', (tx) => {
-    for (const store of DATEN) {
+  const stores = vorhanden(db);
+  return transaktion(db, [...stores, ...(merkzettel.length ? ['settings'] : [])], 'readwrite', (tx) => {
+    for (const store of stores) {
       tx.objectStore(store).clear();
       for (const eintrag of daten[store]) tx.objectStore(store).put(eintrag);
     }
@@ -131,6 +144,20 @@ export function entferneHaken(db, sessionId, exerciseId) {
 }
 
 export const loescheSatz = (db, id) => transaktion(db, 'sets', 'readwrite', (tx) => tx.objectStore('sets').delete(id));
+
+/** Löscht ein ganzes Training mit Sätzen und Häkchen. Nur nach Rückfrage verwenden. */
+export function loescheTraining(db, sessionId) {
+  return transaktion(db, ['sessions', 'sets', 'checks'], 'readwrite', (tx) => {
+    tx.objectStore('sessions').delete(sessionId);
+    tx.objectStore('checks').delete(IDBKeyRange.bound([sessionId], [sessionId, []]));
+    tx.objectStore('sets').index('sessionId').openCursor(sessionId).onsuccess = (e) => {
+      const zeiger = e.target.result;
+      if (!zeiger) return;
+      zeiger.delete();
+      zeiger.continue();
+    };
+  });
+}
 
 /** Entfernt ein Training nur, wenn wirklich nichts darin eingetragen ist. */
 export function loescheLeeresTraining(db, sessionId) {
