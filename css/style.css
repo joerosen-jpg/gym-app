@@ -1,0 +1,260 @@
+/* ==================== Alle Farben der App ==================== */
+:root {
+  --grund: #E4E8EC;
+  --flaeche: #FFFFFF;
+  --text: #15202E;
+  --text-mittel: #3B4756;
+  --text-leise: #4A5665;
+  --linie: #D7DDE4;
+  --rahmen: #7A8694;
+  --knopf: #D7DDE4;
+  --umschalter: #CBD3DB;
+  --tag-leer: #D0D6DD;
+  --stange: #A9B3BE;
+  --abdunkeln: rgb(21 32 46 / 0.45);
+
+  --push: #1E4BD1;
+  --push-dunkel: #163BA8;
+  --push-blass: #5F80E3;
+  --push-hell: #E9EEFC;
+  --pull: #F6BC0A;
+  --pull-dunkel: #DDA500;
+  --pull-blass: #C08F00;
+  --pull-hell: #FFF3CC;
+  --home: #17704B;
+  --home-hell: #E3F1EA;
+  --scheibe-klein: #5B6776;
+}
+
+/* Jedes Training färbt die Teile, die „thema“ benutzen */
+.thema-push { --thema: var(--push); --thema-dunkel: var(--push-dunkel); --thema-blass: var(--push-blass); --thema-hell: var(--push-hell); --thema-text: var(--flaeche); --thema-rahmen: var(--push); }
+.thema-pull { --thema: var(--pull); --thema-dunkel: var(--pull-dunkel); --thema-blass: var(--pull-blass); --thema-hell: var(--pull-hell); --thema-text: var(--text); --thema-rahmen: var(--text); }
+.thema-home { --thema: var(--home); --thema-dunkel: var(--home); --thema-blass: var(--home-hell); --thema-hell: var(--home-hell); --thema-text: var(--flaeche); --thema-rahmen: var(--home); }
+
+/* ==================== Schrift ==================== */
+@font-face {
+  font-family: Archivo; src: url(../fonts/archivo-latin-ext.woff2) format('woff2');
+  font-weight: 400 900; font-stretch: 62% 125%; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: Archivo; src: url(../fonts/archivo-latin.woff2) format('woff2');
+  font-weight: 400 900; font-stretch: 62% 125%; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ==================== Grundlagen ==================== */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--grund); }
+body { margin: 0; background: var(--grund); color: var(--text); font-family: Archivo, system-ui, sans-serif; }
+h1, h2, p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+button {
+  border: 0; padding: 0; background: transparent; text-align: inherit; cursor: pointer;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+button:active { opacity: 0.8; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.leise { font-size: 14px; color: var(--text-leise); }
+.link { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+.seite, .training { max-width: 480px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; }
+.seite { padding-top: calc(env(safe-area-inset-top) + 10px); }
+.leer { padding: 0 20px; font-size: 16px; line-height: 1.4; color: var(--text-leise); }
+
+/* ==================== Start ==================== */
+.umschalter { margin: 0 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--umschalter); padding: 4px; border-radius: 8px; }
+.umschalter button { min-height: 46px; border-radius: 5px; font-size: 16px; font-weight: 700; text-align: center; }
+.umschalter button[aria-pressed="true"] { background: var(--flaeche); }
+.umschalter.schmal { margin: 0; }
+.umschalter.drei { grid-template-columns: repeat(3, 1fr); }
+.frage { padding: 18px 20px 14px; font-size: 27px; line-height: 1.15; font-weight: 750; letter-spacing: -0.01em; }
+
+.trainings { padding: 0 12px; display: flex; flex-direction: column; gap: 10px; }
+.block { border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; background: var(--thema); color: var(--thema-text); }
+.block :focus-visible { outline-color: var(--thema-text); outline-offset: -5px; }
+.block-haupt { padding: 32px 18px 28px; display: flex; flex-direction: column; gap: 6px; }
+.block-kopf { display: flex; justify-content: space-between; align-items: center; }
+.block-name { font-size: 60px; line-height: 0.95; font-weight: 850; font-stretch: 125%; letter-spacing: -0.03em; }
+.marke { background: var(--flaeche); color: var(--thema-rahmen); font-size: 14px; font-weight: 700; padding: 7px 11px; border-radius: 4px; }
+.block-info { font-size: 15px; line-height: 1.35; }
+.block-voll { background: var(--thema-dunkel); padding: 20px 18px; display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; }
+.block-voll-name { font-size: 20px; font-weight: 750; font-stretch: 112%; }
+
+.woche { padding: 22px 20px; display: flex; flex-direction: column; gap: 12px; }
+.woche-kopf { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; color: var(--text-leise); }
+.woche-kopf h2 { font-size: 16px; font-weight: 700; color: var(--text); }
+.woche-tage { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.tag { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--text-leise); }
+.tag-feld { width: 100%; height: 34px; border-radius: 4px; overflow: hidden; background: var(--tag-leer); display: flex; }
+.tag-feld span { flex: 1; background: var(--thema); }
+.tag-feld.heute { border: 2px solid var(--text); background: transparent; }
+
+.navigation { margin-top: auto; background: var(--flaeche); padding: 8px 12px max(12px, calc(env(safe-area-inset-bottom) - 8px)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.navigation button { min-height: 44px; text-align: center; font-size: 15px; font-weight: 550; color: var(--text-leise); }
+.navigation button[aria-current] { font-weight: 800; color: var(--text); }
+
+/* ==================== Training ==================== */
+.training-kopf { background: var(--thema); color: var(--thema-text); padding: calc(env(safe-area-inset-top) + 8px) 20px 16px; display: flex; flex-direction: column; gap: 12px; }
+.training-kopf :focus-visible { outline-color: var(--thema-text); }
+.kopf-zeile { display: flex; justify-content: space-between; align-items: center; }
+.plan-name { font-size: 17px; font-weight: 750; }
+.kopf-knoepfe { display: flex; align-items: center; gap: 16px; }
+.kopf-knoepfe button { min-height: 44px; font-size: 15px; font-weight: 600; }
+.kopf-knoepfe .form-knopf { border-radius: 6px; background: var(--thema-dunkel); font-weight: 700; padding: 0 12px; }
+.beenden { text-decoration: underline; text-underline-offset: 3px; }
+.balken { display: flex; gap: 5px; }
+.balken div { flex: 1; height: 8px; border-radius: 2px; background: var(--thema-blass); }
+.balken .fertig, .balken .jetzt { background: var(--thema-text); }
+.training-kopf h1 { font-size: 31px; line-height: 1.04; font-weight: 850; font-stretch: 112%; letter-spacing: -0.02em; }
+.titel-zeile { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.titel-zeile h1 { flex: 1; min-width: 0; }
+.titel-zeile h1.umbruch { overflow-wrap: anywhere; }
+.tauschen { flex: none; min-height: 44px; border-radius: 6px; background: var(--flaeche); color: var(--thema-rahmen); font-size: 15px; font-weight: 700; padding: 0 12px; }
+
+.karte { margin: 14px 12px 0; background: var(--flaeche); border-radius: 8px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+/* Letztes Mal und heute im Vergleich */
+.tabelle { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1.35fr); column-gap: 8px; row-gap: 4px; align-items: center; }
+.tab-ab2 { grid-column: 2; }
+.tab-spalte { font-size: 14px; color: var(--text-leise); padding-left: 2px; }
+.tab-kg { font-size: 26px; line-height: 1.1; font-weight: 850; font-stretch: 108%; letter-spacing: -0.02em; padding: 0 0 4px 2px; white-space: nowrap; }
+.tab-kg.leiser { font-weight: 650; color: var(--text-leise); }
+.tab-name { font-size: 14px; color: var(--text-leise); }
+.tab-breit { grid-column: 1 / 3; }
+.tab-letztes { font-size: 16px; color: var(--text-leise); padding-left: 2px; }
+.tab-heute { min-height: 44px; border-radius: 6px; border: 2px solid var(--linie); padding: 0 10px; font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; white-space: nowrap; }
+.tab-heute.lang { font-size: 15px; }
+.tab-heute.erledigt { background: var(--thema-hell); }
+.tab-heute.erledigt::after { content: "✓" / ""; font-weight: 800; }
+.tab-heute[aria-pressed="true"] { border-color: var(--thema-rahmen); }
+
+.hinweise { display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 1.35; color: var(--text-mittel); }
+.stillstand { font-weight: 650; color: var(--text); }
+
+.eingabe { display: flex; flex-direction: column; gap: 12px; }
+.eingabe-reihe { display: flex; gap: 16px; }
+.eingabe-felder { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.gewicht-kopf { display: flex; justify-content: space-between; align-items: center; font-size: 15px; color: var(--text-leise); margin: -12px 0; }
+.schritt-knopf { min-height: 44px; min-width: 44px; padding-left: 12px; color: var(--text); text-align: right; }
+.zaehler { display: flex; flex-direction: column; gap: 4px; }
+.zaehler label { font-size: 15px; color: var(--text-leise); }
+.zaehler div { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.zaehler button { flex: none; width: 52px; height: 52px; border-radius: 26px; background: var(--knopf); font-size: 28px; font-weight: 600; line-height: 1; text-align: center; }
+.zaehler input {
+  flex: 1; min-width: 0; width: 100%; height: 52px; border: 0; border-radius: 6px; padding: 0; background: transparent; text-align: center;
+  font-size: 40px; line-height: 1; font-weight: 850; font-stretch: 112%; letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+}
+.zaehler input::placeholder { color: var(--rahmen); opacity: 1; }
+
+.scheiben { flex: none; width: 72px; position: relative; display: flex; align-items: center; gap: 2px; }
+.scheiben > * { position: relative; border-radius: 3px; }
+.scheiben .stange { position: absolute; left: 0; right: 0; top: 50%; height: 10px; margin-top: -5px; border-radius: 2px; background: var(--stange); }
+.scheiben .anschlag { width: 6px; height: 44px; border-radius: 2px; background: var(--rahmen); }
+.s20 { width: 13px; height: 132px; background: var(--push); }
+.s15 { width: 12px; height: 112px; background: var(--pull); }
+.s10 { width: 10px; height: 90px; background: var(--home); }
+.s5 { width: 8px; height: 66px; background: var(--text); }
+.s2-5 { width: 6px; height: 48px; background: var(--scheibe-klein); }
+
+.zeile { width: 100%; min-height: 44px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.zeile.mitte { justify-content: center; }
+
+.haupt { width: 100%; min-height: 58px; border-radius: 6px; padding: 8px 14px; background: var(--thema); color: var(--thema-text); font-size: 18px; font-weight: 750; text-align: center; }
+/* Speichern-Knopf und Pause bleiben sichtbar, auch wenn die Seite länger als der Bildschirm ist */
+.training { --fuss: calc(64px + max(10px, env(safe-area-inset-bottom))); }
+.eingabe .haupt { position: sticky; bottom: calc(var(--fuss) + 8px); box-shadow: 0 0 0 10px var(--flaeche); }
+.haupt.dunkel { background: var(--text); color: var(--flaeche); }
+.neben { width: 100%; min-height: 52px; border-radius: 6px; background: var(--grund); font-size: 16px; font-weight: 700; text-align: center; }
+
+.training-fuss { margin-top: auto; position: sticky; bottom: 0; flex: none; height: var(--fuss); background: var(--grund); padding: 8px 20px max(10px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.pause { display: flex; flex-direction: column; gap: 2px; }
+.pause-uhr { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.danach { min-height: 48px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.danach-name { font-size: 17px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ==================== Übung aussuchen ==================== */
+.auswahl { max-width: 480px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; }
+.auswahl-kopf { background: var(--thema); color: var(--thema-text); padding: calc(env(safe-area-inset-top) + 8px) 20px 20px; display: flex; flex-direction: column; gap: 6px; }
+.auswahl-kopf :focus-visible { outline-color: var(--thema-text); }
+.auswahl-kopf h1 { font-size: 32px; line-height: 1.04; font-weight: 850; font-stretch: 112%; letter-spacing: -0.02em; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+.auswahl-inhalt { padding: 16px 12px; display: flex; flex-direction: column; gap: 16px; }
+.auswahl-block { display: flex; flex-direction: column; gap: 10px; }
+.auswahl-block h2, .auswahl-block label { padding: 0 8px; font-size: 16px; font-weight: 700; }
+.auswahl-block > .leise { padding: 0 8px; font-size: 15px; }
+.auswahl-liste, .plan-liste, .heim-liste { background: var(--flaeche); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+.auswahl-liste button { min-height: 66px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.auswahl-liste > * + *, .plan-liste > * + *, .heim-liste > * + * { border-top: 1px solid var(--linie); }
+.auswahl-liste :focus-visible, .plan-liste :focus-visible, .heim-liste :focus-visible { outline-offset: -4px; }
+.auswahl-liste button[aria-pressed="true"] { background: var(--thema-hell); }
+.auswahl-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.auswahl-name { font-size: 17px; font-weight: 750; overflow-wrap: anywhere; }
+.auswahl-text .leise { font-size: 15px; }
+.ring { flex: none; width: 24px; height: 24px; border-radius: 12px; border: 2px solid var(--rahmen); background: var(--flaeche); }
+[aria-pressed="true"] > .ring { border: 8px solid var(--text); }
+.suchfeld { width: 100%; height: 52px; border: 2px solid var(--rahmen); border-radius: 8px; background: var(--flaeche); font-size: 17px; padding: 0 14px; -webkit-appearance: none; appearance: none; }
+.suchfeld::placeholder { color: var(--text-leise); opacity: 1; }
+.textknopf { min-height: 44px; align-self: flex-start; padding: 0 8px; font-size: 16px; }
+.auswahl-fuss { margin-top: auto; position: sticky; bottom: 0; background: var(--grund); padding: 12px 12px max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+.auswahl-fuss p { padding: 0 8px; font-size: 15px; line-height: 1.4; color: var(--text-leise); }
+
+/* ==================== Pläne ==================== */
+.plaene { padding: 18px 12px 24px; display: flex; flex-direction: column; gap: 24px; }
+.plan-abschnitt { display: flex; flex-direction: column; gap: 10px; }
+.plan-abschnitt h2 { padding: 0 8px; font-size: 16px; font-weight: 700; }
+.plan-zeile { display: flex; align-items: center; padding-right: 6px; }
+.plan-uebung { flex: 1; min-width: 0; min-height: 62px; padding: 8px 8px 8px 16px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.pfeil { flex: none; width: 46px; height: 52px; font-size: 22px; font-weight: 700; text-align: center; }
+.pfeil:disabled { color: var(--tag-leer); cursor: default; }
+
+/* ==================== Zuhause ==================== */
+.heim-liste { margin: 0 12px; }
+.heim-zeile { min-height: 58px; display: flex; align-items: center; justify-content: space-between; }
+.heim-zeile.an { background: var(--home-hell); }
+.heim-haken { flex: 1; min-width: 0; min-height: 58px; padding-left: 14px; display: flex; align-items: center; gap: 14px; }
+.heim-name { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+.kaestchen { flex: none; width: 30px; height: 30px; border-radius: 5px; border: 2px solid var(--rahmen); background: var(--flaeche); color: var(--flaeche); font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.an .kaestchen { background: var(--home); border-color: var(--home); }
+.an .kaestchen::after { content: "✓" / ""; }
+.heim-werte { flex: none; min-height: 44px; min-width: 44px; padding: 0 14px; font-size: 15px; font-weight: 550; text-decoration: underline; text-underline-offset: 3px; }
+.heim-fuss { padding: 14px 12px 20px; }
+.satz-liste { display: flex; flex-direction: column; }
+.satz-liste div { min-height: 44px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid var(--linie); }
+.satz-wert { flex: 1; font-size: 17px; font-weight: 700; }
+.satz-liste button { min-height: 44px; min-width: 44px; }
+
+/* ==================== Einstellungen ==================== */
+.hinweis { width: auto; margin: 0 12px 12px; padding: 10px 16px; border-radius: 8px; background: var(--flaeche); font-size: 15px; line-height: 1.4; font-weight: 550; }
+.start-fuss { padding: 0 12px 20px; }
+.einstellung h2 { font-size: 18px; font-weight: 800; }
+.einstellung p { font-size: 15px; line-height: 1.4; color: var(--text-mittel); }
+.einstellung .stand { font-weight: 700; color: var(--text); }
+.einstellung .textknopf { padding: 0; }
+.version { padding: 16px 28px; }
+
+/* ==================== Fenster von unten ==================== */
+.blatt { width: 100%; max-width: 480px; max-height: 88dvh; margin: auto auto 0; border: 0; border-radius: 12px 12px 0 0; background: var(--flaeche); color: var(--text); padding: 20px 16px max(20px, env(safe-area-inset-bottom)); overflow-y: auto; }
+.blatt[open] { display: flex; flex-direction: column; gap: 14px; }
+.blatt::backdrop { background: var(--abdunkeln); }
+.blatt h2 { font-size: 20px; font-weight: 800; }
+.blatt p { font-size: 16px; line-height: 1.4; color: var(--text-mittel); }
+.blatt form { display: flex; flex-direction: column; gap: 10px; }
+.blatt label { font-size: 15px; color: var(--text-leise); }
+.blatt .haken-zeile { min-height: 44px; display: flex; align-items: center; gap: 12px; font-size: 16px; color: var(--text); }
+.haken-zeile input { flex: none; width: 26px; height: 26px; margin: 0; accent-color: var(--text); }
+.blatt-felder { display: flex; flex-direction: column; gap: 12px; }
+.blatt-knoepfe { display: grid; gap: 8px; }
+.feld { height: 52px; border: 2px solid var(--rahmen); border-radius: 8px; background: var(--flaeche); font-size: 18px; font-weight: 700; padding: 0 12px; width: 100%; }
+
+.form-wahl, .schritt-wahl { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.schritt-wahl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.form-wahl button, .schritt-wahl button { min-height: 52px; border-radius: 6px; background: var(--grund); font-size: 18px; font-weight: 750; text-align: center; }
+.form-wahl [aria-pressed="true"], .schritt-wahl [aria-pressed="true"] { background: var(--thema); color: var(--thema-text); }
+.form-skala { display: flex; justify-content: space-between; font-size: 14px; color: var(--text-leise); }
+
+.uebungsliste { display: flex; flex-direction: column; }
+.uebungsliste button { min-height: 50px; border-bottom: 1px solid var(--linie); display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 16px; font-weight: 600; }
+.uebungsliste button[aria-current] { font-weight: 850; }
+.uebungsliste .leise { flex: none; font-weight: 450; }
+
+.meldung { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 16px); max-width: 456px; margin: 0 auto; z-index: 10; background: var(--text); color: var(--flaeche); border-radius: 8px; padding: 14px 16px; font-size: 16px; font-weight: 600; }
